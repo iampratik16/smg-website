@@ -1,0 +1,12 @@
+# Anything listed here is not uploaded to the CDN. The site is five HTML files
+# plus assets; everything else in this repo is for whoever maintains it.
+
+# Build/maintenance scripts. gen_images.py carries the Vertex AI project id,
+# and a static host would otherwise serve it as plain text at /tools/...
+tools/
+
+# Internal notes: client context, SEO positioning, the image pipeline
+README.md
+
+.playwright-mcp/
+.DS_Store
