@@ -1,0 +1,7 @@
+# GitHub Pages builds this repo with Jekyll. Every page here is plain HTML with
+# no front matter, so Jekyll treats them as static files and copies them
+# verbatim — it only needs to be told what NOT to publish.
+exclude:
+  - tools/
+  - README.md
+  - .vercelignore

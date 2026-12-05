@@ -106,7 +106,7 @@ Writes PNGs to `assets/img/gen/`. Compress them afterwards — macOS has
 sips -s format jpeg -s formatOptions 70 --resampleWidth 2400 x.png --out x.jpg
 ```
 
-Uses Vertex AI `gemini-3-pro-image`, project `radlabs-497004`,
+Uses Vertex AI `gemini-3-pro-image`, project from `GOOGLE_CLOUD_PROJECT`,
 `location="global"`. Credentials come from the environment; the key is
 predict-only.
 

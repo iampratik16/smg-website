@@ -11,7 +11,10 @@ MODEL = "gemini-3-pro-image"
 
 # One shared client: a per-call temporary gets collected mid-request and the
 # transport closes under the thread pool.
-CLIENT = genai.Client(vertexai=True, project="radlabs-497004", location="global")
+# project comes from GOOGLE_CLOUD_PROJECT, credentials from
+# GOOGLE_APPLICATION_CREDENTIALS — both set in the environment, so neither the
+# project id nor a key path is hard-coded in a file that ships in a public repo
+CLIENT = genai.Client(vertexai=True, location="global")
 
 # Shared art direction. Keeps every plate in one visual world.
 LOOK = (
