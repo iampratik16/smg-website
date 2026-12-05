@@ -1,0 +1,481 @@
+/* Supreme Music Group
+   Palette has no accent hue on purpose: every colour on the page arrives
+   through artwork and photography. Interaction is a hard inversion, not a tint. */
+
+:root{
+  --lacquer:#12090A;      /* dhol shell lacquer: warm oxblood-black, not neutral */
+  --lacquer-lift:#1C1213; /* raised surface */
+  --rope:#3A2C28;         /* jute tensioning: hairlines */
+  --bone-dim:#8C8178;
+  --bone:#EFE7DA;         /* goatskin drumhead */
+  --flash:#FFFFFF;
+
+  --gap:1px;
+  --pad:clamp(1.25rem,4vw,3.5rem);
+  --measure:62ch;
+
+  --d-xl:clamp(3.2rem,13vw,12rem);
+  --d-l:clamp(2.4rem,8vw,6.5rem);
+  --d-m:clamp(1.75rem,4vw,3.2rem);
+  --d-s:clamp(1.25rem,2vw,1.75rem);
+  --body:clamp(1rem,.45vw + .9rem,1.1875rem);
+  --small:.8125rem;
+
+  --cut:120ms steps(2,end);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+
+body{
+  margin:0;
+  background:var(--lacquer);
+  color:var(--bone);
+  font-family:"Archivo",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  font-variation-settings:"wdth" 100,"wght" 400;
+  font-size:var(--body);
+  line-height:1.55;
+  overflow-x:clip;   /* NOT hidden: hidden makes body a scroll container and breaks the sticky hero */
+  -webkit-font-smoothing:antialiased;
+}
+
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+
+/* Compressed display voice. Same family as body, separated by the width axis. */
+.d{
+  font-variation-settings:"wdth" 62,"wght" 800;
+  text-transform:uppercase;
+  letter-spacing:-.035em;
+  line-height:.82;
+  margin:0;
+  text-wrap:balance;
+}
+.d--xl{font-size:var(--d-xl)}
+.d--l{font-size:var(--d-l)}
+.d--m{font-size:var(--d-m);line-height:.9}
+.d--tile{font-size:clamp(1.35rem,2.7vw,2.9rem);line-height:.9}
+.d--s{font-size:var(--d-s);line-height:1;letter-spacing:-.02em;font-variation-settings:"wdth" 75,"wght" 700}
+
+.prose{max-width:var(--measure)}
+.prose p{margin:0 0 1.15em}
+.prose p:last-child{margin-bottom:0}
+.lead{font-size:clamp(1.15rem,1.4vw + .85rem,1.6rem);line-height:1.38;font-variation-settings:"wdth" 95,"wght" 400}
+.dim{color:var(--bone-dim)}
+
+.skip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--bone);color:var(--lacquer);padding:.75rem 1.25rem}
+.skip:focus{left:0}
+
+:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
+
+/* ---------- header ---------- */
+
+.head{
+  position:fixed;inset:0 0 auto;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.85rem var(--pad);
+}
+/* The scrim lives on a pseudo-element, not on .head itself: backdrop-filter
+   would make .head the containing block for position:fixed descendants, which
+   traps the mobile nav panel inside the header strip. */
+.head::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(to bottom,rgba(18,9,10,.92),rgba(18,9,10,0));
+  backdrop-filter:blur(3px);
+}
+.mark{
+  font-variation-settings:"wdth" 62,"wght" 800;
+  text-transform:uppercase;letter-spacing:-.02em;line-height:1;
+  font-size:clamp(.95rem,1.5vw,1.3rem);
+  text-decoration:none;white-space:nowrap;
+}
+.mark span{color:var(--bone-dim)}
+
+.nav{
+  position:fixed;inset:0;z-index:-1;
+  display:grid;align-content:center;justify-items:start;
+  gap:clamp(.15rem,.6vw,.6rem);
+  padding:calc(var(--pad) + 3.5rem) var(--pad) var(--pad);
+  background:var(--lacquer);
+  visibility:hidden;clip-path:inset(0 0 100% 0);
+  transition:clip-path 420ms cubic-bezier(.16,1,.3,1),visibility 0s linear 420ms;
+}
+.nav a{
+  font-variation-settings:"wdth" 62,"wght" 800;
+  text-transform:uppercase;letter-spacing:-.03em;line-height:.95;
+  font-size:clamp(2.75rem,14vw,6.5rem);
+  color:var(--bone);text-decoration:none;
+  transition:color var(--cut),opacity var(--cut);
+}
+.nav a:hover,.nav a:focus-visible{color:var(--flash)}
+.nav a[aria-current="page"]{color:var(--bone-dim)}
+.head.is-open .nav{z-index:1;visibility:visible;clip-path:inset(0 0 0 0);transition-delay:0s}
+.head.is-open .mark{position:relative;z-index:2}
+html.is-locked{overflow:hidden}
+
+/* two rules, one bar each: the burger rotates into the close cross */
+.nav-toggle{
+  position:relative;z-index:2;
+  display:grid;align-content:center;justify-items:end;gap:7px;
+  width:40px;height:40px;padding:0;margin-right:-6px;
+  background:none;border:0;color:var(--bone);cursor:pointer;
+}
+.nav-toggle i{
+  display:block;width:30px;height:2px;background:currentColor;
+  transition:transform 300ms cubic-bezier(.16,1,.3,1);
+}
+.head.is-open .nav-toggle i:first-child{transform:translateY(4.5px) rotate(45deg)}
+.head.is-open .nav-toggle i:last-child{transform:translateY(-4.5px) rotate(-45deg)}
+
+/* ---------- hero ---------- */
+
+.hero{
+  container-type:inline-size;
+  position:sticky;top:0;
+  min-height:100svh;
+  display:grid;grid-template-rows:1fr auto;
+  padding:0 var(--pad) clamp(1rem,3vw,2.25rem);
+}
+/* nowrap is load-bearing: these sizes are tuned to fill the box to the pixel,
+   so a sub-pixel drift would otherwise break the headline onto a third line.
+   Overflowing by a pixel is invisible; wrapping is not. */
+.hero__type{align-self:center;margin:0;line-height:.8;white-space:nowrap}
+.hero__type > span{display:block}
+
+/* Both lines are set to fill the hero's content box exactly, from the measured
+   advance width of each string at "wdth" 62 / "wght" 800:
+   measured with a Range over the rendered text AT THE SIZE IT IS USED — glyph
+   advances round differently at 100px and at 380px, so a figure taken from a
+   small probe is a couple of percent out and the line wraps. cqw, not vw — --pad is a clamp, so the
+   content box is not a fixed fraction of the viewport and vw drifts at the ends
+   of the range. The svh half of each min() keeps a short wide window from
+   pushing the second line off the bottom; both share the same 1.6 ratio, so the
+   lines always scale together. The plain vw line above is the fallback for a
+   browser without container units — it must stay a separate declaration, since
+   a var() holding cqw would fail at computed-value time and take the fallback
+   down with it. */
+.hero__l1{font-size:26.5vw;font-size:min(28.76cqw,46svh)}
+.hero__l2{font-size:18.5vw;font-size:min(20.03cqw,32.05svh)}
+
+/* Both lines fall back to solid bone type if the browser cannot paint them. */
+.hero__l1{
+  background:url("../img/gen/hero.jpg") center/135% no-repeat;
+  filter:grayscale(1) contrast(1.15);
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .hero__l1{-webkit-background-clip:text;background-clip:text;color:transparent}
+}
+@supports (-webkit-text-stroke:1px currentColor){
+  .hero__l2{color:transparent;-webkit-text-stroke:max(1px,.013em) var(--bone-dim)}
+}
+.hero__note{
+  margin:0;font-size:var(--small);color:var(--bone-dim);
+  max-width:28ch;
+}
+/* The hero is pinned, so without this the caption sits behind the card wall
+   for the rest of the page, reading as a stray line of body text between the
+   cards. The giant type behind them is the point; this is not. */
+@media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:scroll()){
+    .hero__note{
+      animation:lift linear both;
+      animation-timeline:scroll();
+      animation-range:0 55svh;
+    }
+    @keyframes lift{to{opacity:0;translate:0 -1.5rem}}
+  }
+}
+
+/* Everything below the hero rides over it. Backgrounds sit on the children,
+   not on .over, so the release grid can stay transparent and let the hero
+   show between its tiles while they are still arriving. */
+.over{position:relative;z-index:1}
+.over > *{background:var(--lacquer)}
+/* Section edges land on fractional pixels (clamp padding, aspect-ratio cards),
+   so the seam between two of them is a sub-pixel hairline — and behind that
+   hairline is the pinned hero, which shows through as a 1px slice of the photo
+   inside SUPREME. Overlapping each section by a pixel closes it. */
+.over > * + *{margin-block-start:-1px}
+
+/* ---------- release grid ---------- */
+
+/* The card wall. Not a slab: separate cards floating on the page, each hung
+   at its own depth, so the pinned hero reads through the gaps between them.
+   The gradient dims the hero as the wall passes over it and lands on solid
+   lacquer by the bottom, so the handoff to the marquee is seamless. */
+.cards{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:clamp(1.5rem,3vw,3.25rem);
+  padding:clamp(2rem,7vw,7rem) var(--pad) clamp(3rem,9vw,9rem);
+  background:linear-gradient(to bottom,
+    rgba(18,9,10,0) 0%, rgba(18,9,10,.72) 36%, var(--lacquer) 76%);
+}
+/* Three stacks, not three rows. This is the whole trick and it is why the
+   columns are real elements: in a grid row every card shares one baseline, so
+   the second row cannot start until the tallest card above it has finished.
+   The reference has the middle column's second card starting while the right
+   column's first is still going — only independent columns do that.
+   (columns:3 would also flow independently, but the browser decides how many
+   cards land in each one. Here we decide.) */
+.cards__col{display:grid;gap:clamp(1.5rem,3vw,3.25rem);align-content:start}
+
+@media(min-width:761px){
+  .cards{grid-template-columns:repeat(3,1fr);column-gap:clamp(1rem,2.2vw,2.5rem)}
+  /* the drop that staggers the wall; column 1 stays at the top */
+  .cards__col:nth-child(2){margin-top:21vh}
+  .cards__col:nth-child(3){margin-top:7vh}
+}
+
+.tile{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  aspect-ratio:4/5;   /* the photo is absolutely positioned: without this the card has no height */
+  padding:clamp(.9rem,1.6vw,1.6rem);
+  background:var(--lacquer);color:var(--bone);
+  text-decoration:none;overflow:hidden;isolation:isolate;
+}
+.tile__img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+  /* Sleeve art in full colour. Everything else on the page is monochrome, so
+     the artwork is the only place colour enters — which is the point. */
+  transform:scale(var(--z,1));
+  transition:filter var(--cut),transform 700ms cubic-bezier(.16,1,.3,1);
+}
+.tile::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(to top,rgba(18,9,10,.93) 0%,rgba(18,9,10,.6) 26%,rgba(18,9,10,0) 62%);
+  transition:opacity var(--cut);
+}
+.tile:hover .tile__img,.tile:focus-visible .tile__img{transform:scale(var(--zh,1.04))}
+
+/* Full sleeve, no crop. Holding it zoomed in used to keep the artwork's own
+   lettering from competing with the caption, but at card size that crop cut
+   the sleeve's title mid-word, which just reads as a mistake. A record shop
+   shows the sleeve and labels it; so do we. */
+.tile--sleeve{--z:1;--zh:1.05;aspect-ratio:1}
+.tile--tall{aspect-ratio:3/4}
+/* a floating card casts a shadow; a flush slab had nothing to cast onto */
+.cards .tile{box-shadow:0 clamp(.5rem,1.4vw,1.6rem) clamp(1.5rem,4vw,4rem) rgba(0,0,0,.55)}
+.tile__name{margin:0;color:var(--flash);font-size:clamp(1.15rem,2.1vw,2.1rem)}
+.tile__name--art{position:absolute;left:-9999px}
+.tile__sub{font-size:var(--small);color:var(--bone-dim);margin:.45rem 0 0}
+
+/* ---------- marquee ---------- */
+
+.marquee{
+  display:flex;overflow:hidden;user-select:none;
+  padding:clamp(1rem,2.5vw,2rem) 0;
+  border-bottom:1px solid var(--rope);
+}
+.marquee__track{display:flex;flex:0 0 auto;min-width:100%;animation:slide 34s linear infinite}
+.marquee__track span{
+  flex:0 0 auto;padding-right:.5em;
+  font-variation-settings:"wdth" 62,"wght" 800;
+  text-transform:uppercase;letter-spacing:-.03em;line-height:1;
+  font-size:clamp(2rem,7vw,5.5rem);white-space:nowrap;
+}
+.marquee--outline .marquee__track span:nth-child(even){
+  color:transparent;-webkit-text-stroke:1px var(--bone-dim);
+}
+@keyframes slide{to{transform:translateX(-100%)}}
+
+/* ---------- sections ---------- */
+
+.sec{padding:clamp(3.5rem,9vw,9rem) var(--pad);border-bottom:1px solid var(--rope)}
+.sec--tight{padding-block:clamp(2.5rem,5vw,4.5rem)}
+.sec__head{margin:0 0 clamp(1.75rem,4vw,3.5rem)}
+.split{display:grid;gap:clamp(1.75rem,4vw,4rem);grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){
+  .split{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}
+  .split--even{grid-template-columns:1fr 1fr}
+}
+
+/* full-bleed image band */
+.band{position:relative;min-height:clamp(60vh,70vw,88vh);display:grid;align-items:end;overflow:hidden}
+.band__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1) brightness(.55)}
+.band__body{position:relative;padding:var(--pad);width:100%}
+.band--mid{align-items:center;text-align:left}
+
+/* hard clip wipe, revealed on scroll — no fades anywhere */
+.js .wipe{clip-path:inset(0 0 100% 0)}
+.js .wipe.is-in{clip-path:inset(0 0 0 0);transition:clip-path 900ms cubic-bezier(.16,1,.3,1)}
+
+/* Cards are not wiped in: they drift. Each tracks the scroll at a slightly
+   different rate across its time on screen, which is what reads as depth.
+   A scroll-driven animation, so it costs no JS and cannot desync from the
+   scrollbar; where it is unsupported the cards simply sit still. */
+@media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .cards .tile{
+      animation:drift linear both;
+      animation-timeline:view();
+      animation-range:cover 0% cover 100%;
+    }
+    @keyframes drift{
+      from{translate:0 var(--drift,3vh)}
+      to{translate:0 calc(var(--drift,3vh) * -1)}
+    }
+    .cards__col:nth-child(1) .tile{--drift:2.5vh}
+    .cards__col:nth-child(2) .tile{--drift:7vh}
+    .cards__col:nth-child(3) .tile{--drift:4.5vh}
+  }
+}
+
+/* ---------- flat lists (ledger) ---------- */
+
+.ledger{list-style:none;margin:0;padding:0;border-top:1px solid var(--rope)}
+.ledger > li{border-bottom:1px solid var(--rope)}
+.ledger__row{
+  display:grid;gap:.4rem 2rem;align-items:baseline;
+  grid-template-columns:minmax(0,1fr);
+  padding:clamp(1.1rem,2.4vw,2rem) 0;
+  text-decoration:none;color:inherit;
+  transition:padding var(--cut),color var(--cut);
+}
+@media(min-width:760px){
+  .ledger__row{grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:2rem}
+}
+a.ledger__row:hover,a.ledger__row:focus-visible{padding-inline:.8rem;color:var(--flash)}
+.ledger__t{margin:0}
+.ledger__d{margin:0;color:var(--bone-dim);max-width:var(--measure)}
+a.ledger__row:hover .ledger__d{color:var(--bone)}
+
+/* ---------- release list (artist page) ---------- */
+
+.rel{list-style:none;margin:0;padding:0;display:grid;gap:var(--gap);
+     grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));
+     background:var(--rope);border:1px solid var(--rope)}
+.rel a{display:block;background:var(--lacquer);text-decoration:none;padding:0 0 1rem}
+.rel img{width:100%;aspect-ratio:1;object-fit:cover;filter:brightness(.88);transition:filter var(--cut)}
+.rel a:hover img,.rel a:focus-visible img{filter:brightness(1)}
+.rel h3{margin:.9rem 1rem .15rem}
+.rel p{margin:0 1rem;font-size:var(--small);color:var(--bone-dim)}
+
+/* ---------- contact ---------- */
+
+.mailto{
+  display:inline-block;text-decoration:none;margin:0;
+  font-variation-settings:"wdth" 62,"wght" 800;text-transform:uppercase;
+  letter-spacing:-.035em;line-height:.9;
+  font-size:clamp(1.25rem,3.1vw,2.9rem);
+  overflow-wrap:break-word;
+  transition:color var(--cut);
+}
+.mailto:hover,.mailto:focus-visible{color:var(--flash);text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.08em}
+
+.inline-list{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;margin:0;padding:0}
+.inline-list a{font-size:var(--small);color:var(--bone-dim);text-decoration:none;transition:color var(--cut)}
+.inline-list a:hover,.inline-list a:focus-visible{color:var(--bone)}
+
+/* ---------- contact form ---------- */
+
+/* Fields are hairlines, not boxes: the page already states its structure with
+   1px rules (.ledger, .sec), and a set of filled input boxes would be the one
+   piece of chrome on the site that looks borrowed from somewhere else. */
+.form{display:grid;gap:clamp(1.1rem,2.2vw,1.6rem)}
+.form__row{display:grid;gap:.5rem}
+.form__pair{display:grid;gap:inherit}
+@media(min-width:560px){.form__pair{grid-template-columns:1fr 1fr}}
+
+.form label{font-size:var(--small);color:var(--bone-dim);font-variation-settings:"wdth" 100,"wght" 600}
+.form input,.form select,.form textarea{
+  width:100%;font:inherit;font-size:var(--body);color:var(--bone);
+  background:none;border:0;border-bottom:1px solid var(--rope);
+  border-radius:0;   /* iOS rounds every field by default */
+  padding:.55rem 0;
+  transition:border-color var(--cut);
+}
+.form textarea{resize:vertical;min-height:8rem;line-height:1.5}
+/* The global :focus-visible ring stays — this only adds the underline for a
+   pointer focus, which never triggers the ring. */
+.form input:focus,.form select:focus,.form textarea:focus{border-bottom-color:var(--bone)}
+.form input::placeholder,.form textarea::placeholder{color:var(--rope)}
+
+/* a native select renders as a light system widget on a dark page */
+.form select{
+  appearance:none;padding-right:1.5rem;cursor:pointer;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%238C8178' stroke-width='1.5'/%3E%3C/svg%3E") right .9rem center/11px no-repeat;
+}
+.form option{background:var(--lacquer);color:var(--bone)}
+/* the placeholder option has value="" on a required select, so it is the only
+   state in which the select is :invalid — no JS needed to grey it out */
+.form select:invalid{color:var(--bone-dim)}
+
+/* the site's one interaction is a hard inversion, not a tint */
+.form__send{
+  justify-self:start;margin-top:.4rem;
+  font-family:inherit;font-variation-settings:"wdth" 75,"wght" 700;
+  text-transform:uppercase;letter-spacing:-.02em;line-height:1;
+  font-size:clamp(1.05rem,1.5vw,1.35rem);
+  padding:.9rem 1.7rem;
+  color:var(--bone);background:none;border:1px solid var(--bone);border-radius:0;
+  cursor:pointer;transition:background var(--cut),color var(--cut);
+}
+.form__send:hover,.form__send:focus-visible{background:var(--bone);color:var(--lacquer)}
+
+.form__hint,.form__said{margin:0;font-size:var(--small);max-width:var(--measure)}
+.form__hint{color:var(--bone-dim)}
+.form__said{color:var(--bone)}
+.form__said[hidden]{display:none}
+
+/* ---------- footer ---------- */
+
+.foot{padding:clamp(2.5rem,6vw,5rem) var(--pad) clamp(1.5rem,3vw,2.5rem)}
+.foot__grid{display:grid;gap:2rem clamp(2rem,5vw,5rem);grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.foot__grid{grid-template-columns:2fr 1fr 1fr}}
+.foot h2{font-size:var(--small);margin:0 0 .9rem;color:var(--bone-dim);font-variation-settings:"wdth" 100,"wght" 600}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.foot a{font-size:var(--small);text-decoration:none;color:var(--bone);transition:color var(--cut)}
+.foot a:hover,.foot a:focus-visible{color:var(--flash);text-decoration:underline;text-underline-offset:.2em}
+.foot__base{
+  display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between;
+  margin-top:clamp(2.5rem,6vw,5rem);padding-top:1.25rem;border-top:1px solid var(--rope);
+  font-size:var(--small);color:var(--bone-dim);
+}
+
+/* ---------- film grain + cursor ---------- */
+
+.grain{
+  position:fixed;inset:-60%;z-index:90;pointer-events:none;opacity:.14;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 6s steps(8) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}      25%{transform:translate(-4%,3%)}
+  50%{transform:translate(3%,-4%)}  75%{transform:translate(-3%,-2%)}
+  100%{transform:translate(0,0)}
+}
+
+.cursor{
+  position:fixed;top:0;left:0;z-index:95;pointer-events:none;
+  display:grid;place-items:center;
+  width:9px;height:9px;border-radius:50%;
+  background:var(--bone);color:var(--lacquer);
+  font-size:.625rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  transform:translate(-50%,-50%);
+  transition:width 180ms cubic-bezier(.2,.8,.2,1),height 180ms cubic-bezier(.2,.8,.2,1);
+  opacity:0;
+}
+.cursor.is-on{opacity:1}
+.cursor.is-wide{width:84px;height:84px}
+.cursor__t{opacity:0;transition:opacity 120ms}
+.cursor.is-wide .cursor__t{opacity:1}
+@media(hover:none),(pointer:coarse){.cursor{display:none}}
+
+/* ---------- responsive ---------- */
+
+@media(max-width:620px){
+  .hero__l2 > span{display:block}
+  .hero__w1{font-size:38vw;font-size:min(43.59cqw,35.7svh)}
+  .hero__w2{font-size:35vw;font-size:min(40.70cqw,33.35svh)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .js .wipe{clip-path:none}
+  .hero{position:static}
+  .grain{animation:none}
+  .cursor{display:none}
+}

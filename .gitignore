@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Playwright MCP scratch output
+.playwright-mcp/
+
+# intermediate PNGs from tools/gen_images.py — the committed JPEGs are built
+# from these and the originals are large; regenerate with the script
+assets/img/gen/*.png
