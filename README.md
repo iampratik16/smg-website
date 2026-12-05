@@ -110,6 +110,38 @@ Uses Vertex AI `gemini-3-pro-image`, project from `GOOGLE_CLOUD_PROJECT`,
 `location="global"`. Credentials come from the environment; the key is
 predict-only.
 
+## The logo
+
+`assets/img/brand/smg-lockup.webp` is the real SMG mark, cut out of the
+supplied artwork in `assets/img/brand/smg-logo-source.jpg`. It is **not**
+generated, and it should not be.
+
+How it was made, in case it needs redoing at another size:
+
+1. The source is a 749×749 circular badge on pure black. The wide lockup — the
+   letters plus the `SUPREMEMUSIC.GROUP` caption — occupies the box
+   `(98, 296) → (651, 455)` inside the white ring.
+2. The background is removed by **flood-filling from the edges**, not by keying
+   on brightness. The glyphs are filled with a night skyline, so plenty of
+   their interior pixels are near-black as well; a luminance key punches holes
+   straight through the letters. The background is the one black region
+   connected to the border, so that is what gets cleared.
+3. Brightness +55%, contrast +12%. At 44px tall the untouched skyline averages
+   to a dark brown and the mark disappears into the header. This is a
+   small-size legibility treatment, not a recolour.
+4. Saved as WebP at 120px tall (~2.7× the largest rendered size). PNG was 70 KB
+   for the same pixels; WebP is 27 KB, and it loads on every page.
+
+**Gemini was tried for this and rejected.** Asked to reproduce the mark at
+higher resolution, it dropped the `SUPREMEMUSIC.GROUP` caption entirely,
+returned a white background, and redrew the letterforms — a different logo
+wearing the same initials. Image models cannot be trusted to reproduce a
+specific set of glyphs, and a brand mark is exactly the case where an
+approximation is worthless. Use the source file.
+
+The mark is sized by **height**, never width: the header is a fixed strip and
+the lockup's 3.19:1 ratio should decide how wide it gets.
+
 ## What is not generated
 
 Cover art for **Let Me Go**, **Freedom** and **Ma Penzi** is the real artwork,
